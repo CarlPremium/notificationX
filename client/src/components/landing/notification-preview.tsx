@@ -1,113 +1,190 @@
 import { useEffect, useState } from "react";
-import { ShoppingCart, UserPlus, Star, Users, MapPin, CheckCircle2, TrendingUp, Heart, Zap, Crown, Verified } from "lucide-react";
+import { ShoppingCart, UserPlus, Star, Users, MapPin, TrendingUp, Crown, Verified, X, Clock, Zap, Gift, Percent, BookOpen, GraduationCap, Bell } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
-type NotificationStyle = "classic" | "minimal" | "gradient" | "glass" | "dark" | "accent";
+type NotificationStyle = 
+  | "classic" 
+  | "minimal" 
+  | "gradient-border" 
+  | "glass" 
+  | "dark" 
+  | "accent-left"
+  | "icon-badge"
+  | "promo"
+  | "stats"
+  | "map"
+  | "enrollment"
+  | "flash-sale";
 
 interface NotificationData {
   id: number;
-  type: "sale" | "signup" | "review" | "visitor" | "trending" | "premium";
+  type: string;
   style: NotificationStyle;
-  title: string;
-  message: string;
-  subtext: string;
+  title?: string;
+  name?: string;
+  action?: string;
+  product?: string;
   location?: string;
-  avatar: string;
+  avatar?: string;
+  productImage?: string;
+  brandIcon?: string;
+  time?: string;
   verified?: boolean;
   rating?: number;
   count?: number;
-  product?: string;
-  price?: string;
+  countLabel?: string;
+  subLabel?: string;
+  discount?: string;
+  originalPrice?: string;
+  promoText?: string;
+  ctaText?: string;
+  ctaColor?: string;
+  remaining?: string;
+  accentColor?: string;
+  showMap?: boolean;
+  poweredBy?: boolean;
 }
 
 const notifications: NotificationData[] = [
   {
     id: 1,
-    type: "sale",
-    style: "gradient",
-    title: "New Purchase",
-    message: "Sarah M.",
-    subtext: "just purchased",
-    location: "New York, USA",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face",
-    product: "Pro Plan",
-    price: "$99",
+    style: "gradient-border",
+    type: "enrollment",
+    name: "Emily S.",
+    action: "just enrolled",
+    product: "WordPress Plugin Development",
+    time: "11 minutes ago",
+    brandIcon: "W",
     verified: true,
+    accentColor: "purple",
   },
   {
     id: 2,
-    type: "signup",
-    style: "glass",
-    title: "New Member",
-    message: "Michael Chen",
-    subtext: "joined the community",
-    location: "San Francisco, CA",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face",
-    verified: true,
+    style: "classic",
+    type: "enrollment",
+    name: "Emily S.",
+    action: "just enrolled",
+    product: "WordPress Plugin Development",
+    time: "1 minute ago",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face",
   },
   {
     id: 3,
-    type: "review",
-    style: "accent",
-    title: "5-Star Review",
-    message: "Emma Wilson",
-    subtext: '"Best tool for our startup!"',
-    location: "London, UK",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face",
-    rating: 5,
-    verified: true,
+    style: "accent-left",
+    type: "enrollment",
+    name: "John D.",
+    action: "just Enrolled in",
+    product: "MySQL and PHP Fundamentals",
+    time: "1 minutes ago",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face",
+    accentColor: "purple",
   },
   {
     id: 4,
-    type: "visitor",
-    style: "dark",
-    title: "Live Activity",
-    message: "Hot right now",
-    subtext: "people viewing this page",
-    count: 147,
-    avatar: "",
+    style: "icon-badge",
+    type: "enrollment",
+    name: "John D.",
+    action: "just Enrolled in",
+    product: "MySQL and PHP Fundamentals",
+    time: "1 minutes ago",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face",
+    accentColor: "teal",
   },
   {
     id: 5,
-    type: "trending",
-    style: "minimal",
-    title: "Trending",
-    message: "Enterprise Plan",
-    subtext: "12 purchases in last hour",
-    avatar: "",
+    style: "stats",
+    type: "stats",
+    count: 1020,
+    countLabel: "people enrolled",
+    product: "Plugin Development",
+    subLabel: "in last 7 days",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face",
+    accentColor: "purple",
+    poweredBy: true,
   },
   {
     id: 6,
-    type: "premium",
-    style: "classic",
-    title: "VIP Purchase",
-    message: "David Park",
-    subtext: "upgraded to",
-    location: "Seoul, Korea",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face",
-    product: "Enterprise",
-    price: "$299/mo",
+    style: "flash-sale",
+    type: "promo",
+    title: "Flash Sale: Limited Time Offer!",
+    promoText: "Enjoy flat 50% Off on NotifyX PRO",
+    subLabel: "Valid till this week",
+    discount: "25%",
+    remaining: "2 days remaining",
+    ctaText: "Grab Now",
+    ctaColor: "emerald",
     verified: true,
   },
+  {
+    id: 7,
+    style: "promo",
+    type: "promo",
+    title: "Hi There!",
+    promoText: "Enjoy flat 50% Off on NotifyX PRO",
+    subLabel: "Valid till this week",
+    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face",
+    remaining: "2 days remaining",
+    ctaText: "Get It Now",
+    ctaColor: "purple",
+  },
+  {
+    id: 8,
+    style: "map",
+    type: "enrollment",
+    name: "John D.",
+    location: "Berlin",
+    action: "enrolled",
+    product: "Plugin Development",
+    time: "1 minutes ago",
+    showMap: true,
+  },
+  {
+    id: 9,
+    style: "minimal",
+    type: "active-users",
+    count: 40000,
+    countLabel: "people are actively using",
+    product: "NotifyX",
+    poweredBy: true,
+    accentColor: "purple",
+  },
+  {
+    id: 10,
+    style: "glass",
+    type: "sale",
+    name: "Sarah M.",
+    action: "just purchased",
+    product: "Pro Plan",
+    location: "New York, USA",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face",
+    time: "just now",
+    verified: true,
+  },
+  {
+    id: 11,
+    style: "dark",
+    type: "review",
+    name: "Marcus T.",
+    action: "left a 5-star review",
+    product: '"Absolutely game-changing for conversions!"',
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face",
+    rating: 5,
+    time: "5 minutes ago",
+  },
+  {
+    id: 12,
+    style: "gradient-border",
+    type: "signup",
+    name: "Alex Chen",
+    action: "joined the waitlist",
+    location: "San Francisco, CA",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=80&h=80&fit=crop&crop=face",
+    time: "2 minutes ago",
+    verified: true,
+    accentColor: "blue",
+  },
 ];
-
-const typeIcons = {
-  sale: ShoppingCart,
-  signup: UserPlus,
-  review: Star,
-  visitor: Users,
-  trending: TrendingUp,
-  premium: Crown,
-};
-
-const typeIconBg = {
-  sale: "bg-gradient-to-br from-emerald-400 to-emerald-600",
-  signup: "bg-gradient-to-br from-blue-400 to-blue-600",
-  review: "bg-gradient-to-br from-amber-400 to-orange-500",
-  visitor: "bg-gradient-to-br from-purple-400 to-purple-600",
-  trending: "bg-gradient-to-br from-rose-400 to-pink-600",
-  premium: "bg-gradient-to-br from-yellow-400 to-amber-500",
-};
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -122,115 +199,360 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function NotificationCard({ notification }: { notification: NotificationData }) {
-  const Icon = typeIcons[notification.type];
+function MapPreview() {
+  return (
+    <div className="w-16 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 relative flex-shrink-0">
+      <div className="absolute inset-0 opacity-60">
+        <svg viewBox="0 0 100 100" className="w-full h-full">
+          <path d="M0,50 Q25,30 50,50 T100,50" fill="none" stroke="#93c5fd" strokeWidth="2"/>
+          <path d="M0,60 Q25,40 50,60 T100,60" fill="none" stroke="#86efac" strokeWidth="2"/>
+          <path d="M20,0 L20,100" stroke="#e5e7eb" strokeWidth="0.5"/>
+          <path d="M50,0 L50,100" stroke="#e5e7eb" strokeWidth="0.5"/>
+          <path d="M80,0 L80,100" stroke="#e5e7eb" strokeWidth="0.5"/>
+        </svg>
+      </div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center shadow-lg">
+          <MapPin className="w-3 h-3 text-white" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  const baseStyles = "relative overflow-hidden rounded-xl p-4 shadow-2xl";
-  
-  const styleVariants: Record<NotificationStyle, string> = {
-    classic: "bg-card border border-card-border",
-    minimal: "bg-background border border-border",
-    gradient: "bg-gradient-to-r from-card via-card to-primary/5 border border-primary/20",
-    glass: "bg-card/80 backdrop-blur-xl border border-white/20 dark:border-white/10",
-    dark: "bg-zinc-900 text-white border border-zinc-800",
-    accent: "bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20",
+function BrandIcon({ letter, color = "black" }: { letter: string; color?: string }) {
+  return (
+    <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
+      color === "black" ? "bg-zinc-900 dark:bg-white" : `bg-${color}-500`
+    }`}>
+      <span className={`text-2xl font-bold ${color === "black" ? "text-white dark:text-zinc-900" : "text-white"}`}>
+        {letter}
+      </span>
+    </div>
+  );
+}
+
+function AvatarWithBadge({ 
+  src, 
+  accentColor = "purple",
+  showBadge = true 
+}: { 
+  src?: string; 
+  accentColor?: string;
+  showBadge?: boolean;
+}) {
+  const ringColors: Record<string, string> = {
+    purple: "ring-purple-400",
+    teal: "ring-teal-400",
+    blue: "ring-blue-400",
+    emerald: "ring-emerald-400",
+    amber: "ring-amber-400",
   };
 
-  const isDark = notification.style === "dark";
+  const bgColors: Record<string, string> = {
+    purple: "bg-purple-100 dark:bg-purple-900/30",
+    teal: "bg-teal-100 dark:bg-teal-900/30",
+    blue: "bg-blue-100 dark:bg-blue-900/30",
+    emerald: "bg-emerald-100 dark:bg-emerald-900/30",
+    amber: "bg-amber-100 dark:bg-amber-900/30",
+  };
+
+  const iconBgColors: Record<string, string> = {
+    purple: "bg-purple-500",
+    teal: "bg-teal-500",
+    blue: "bg-blue-500",
+    emerald: "bg-emerald-500",
+    amber: "bg-amber-500",
+  };
 
   return (
-    <div className={`${baseStyles} ${styleVariants[notification.style]}`}>
-      {notification.style === "gradient" && (
-        <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+    <div className="relative flex-shrink-0">
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          className={`h-12 w-12 rounded-full object-cover ring-2 ${ringColors[accentColor]} shadow-md`}
+        />
+      ) : (
+        <div className={`h-12 w-12 rounded-full ${bgColors[accentColor]} flex items-center justify-center`}>
+          <Users className="h-6 w-6 text-muted-foreground" />
+        </div>
       )}
-      {notification.style === "accent" && (
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-accent/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+      {showBadge && (
+        <div className={`absolute -top-1 -left-1 p-1 rounded-full ${iconBgColors[accentColor]} shadow-lg`}>
+          <Bell className="h-2.5 w-2.5 text-white" />
+        </div>
       )}
-      
-      <div className="relative flex items-start gap-3">
-        {notification.avatar ? (
-          <div className="relative flex-shrink-0">
+    </div>
+  );
+}
+
+function NotificationCard({ notification }: { notification: NotificationData }) {
+  const accentColors: Record<string, { border: string; bg: string; text: string }> = {
+    purple: { border: "border-l-purple-500", bg: "bg-purple-500", text: "text-purple-600 dark:text-purple-400" },
+    teal: { border: "border-l-teal-500", bg: "bg-teal-500", text: "text-teal-600 dark:text-teal-400" },
+    blue: { border: "border-l-blue-500", bg: "bg-blue-500", text: "text-blue-600 dark:text-blue-400" },
+    emerald: { border: "border-l-emerald-500", bg: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
+    amber: { border: "border-l-amber-500", bg: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" },
+  };
+
+  const accent = accentColors[notification.accentColor || "purple"];
+
+  if (notification.style === "gradient-border") {
+    return (
+      <div className="relative rounded-xl p-[2px] bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 shadow-xl">
+        <div className="bg-card rounded-xl p-4">
+          <div className="absolute top-3 right-3">
+            <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+              <Verified className="w-3 h-3 text-white" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            {notification.brandIcon ? (
+              <BrandIcon letter={notification.brandIcon} />
+            ) : (
+              <AvatarWithBadge src={notification.avatar} accentColor={notification.accentColor} />
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-foreground">
+                <span className="font-semibold">{notification.name}</span>{" "}
+                <span className="text-muted-foreground">{notification.action}</span>
+              </p>
+              <p className="font-semibold text-foreground">{notification.product}</p>
+              <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "classic") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <div className="flex items-center gap-3">
+          {notification.avatar && (
             <img
               src={notification.avatar}
               alt=""
-              className="h-12 w-12 rounded-full object-cover ring-2 ring-background shadow-lg"
+              className="h-14 w-14 rounded-md object-cover shadow-md"
             />
-            <div className={`absolute -bottom-1 -right-1 p-1 rounded-full ${typeIconBg[notification.type]} shadow-lg`}>
-              <Icon className="h-2.5 w-2.5 text-white" />
-            </div>
-          </div>
-        ) : (
-          <div className={`flex-shrink-0 p-3 rounded-xl ${typeIconBg[notification.type]} shadow-lg`}>
-            <Icon className="h-5 w-5 text-white" />
-          </div>
-        )}
-        
-        <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold uppercase tracking-wider ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-              {notification.title}
-            </span>
-            {notification.verified && (
-              <Verified className="h-3.5 w-3.5 text-blue-500 fill-blue-500" />
-            )}
-          </div>
-          
-          <div className={`font-semibold ${isDark ? "text-white" : "text-foreground"}`}>
-            {notification.count ? (
-              <span className="flex items-center gap-2">
-                <span className="text-2xl font-bold">{notification.count}</span>
-                <span className="text-sm font-normal">{notification.subtext}</span>
-              </span>
-            ) : (
-              <>
-                <span>{notification.message}</span>
-                {notification.product && (
-                  <span className={`${isDark ? "text-zinc-300" : "text-muted-foreground"} font-normal`}>
-                    {" "}{notification.subtext}{" "}
-                    <span className="font-semibold text-primary">{notification.product}</span>
-                    {notification.price && (
-                      <span className="ml-1 text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
-                        {notification.price}
-                      </span>
-                    )}
-                  </span>
-                )}
-              </>
-            )}
-          </div>
-          
-          {notification.rating && <StarRating rating={notification.rating} />}
-          
-          {notification.type === "review" && notification.subtext && !notification.product && (
-            <p className={`text-sm italic ${isDark ? "text-zinc-300" : "text-muted-foreground"}`}>
-              {notification.subtext}
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">{notification.name}</span>{" "}
+              <span className="text-muted-foreground">{notification.action}</span>
             </p>
-          )}
-          
-          {notification.type === "trending" && (
-            <div className="flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-              <span className={`text-xs ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-                {notification.subtext}
-              </span>
-            </div>
-          )}
-          
-          {notification.location && (
-            <div className="flex items-center gap-1 pt-1">
-              <MapPin className={`h-3 w-3 ${isDark ? "text-zinc-500" : "text-muted-foreground"}`} />
-              <span className={`text-xs ${isDark ? "text-zinc-500" : "text-muted-foreground"}`}>
-                {notification.location}
-              </span>
-              <span className={`text-xs ${isDark ? "text-zinc-600" : "text-muted-foreground/60"}`}>
-                · just now
-              </span>
-            </div>
-          )}
+            <p className="font-semibold text-foreground">{notification.product}</p>
+            <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+          </div>
         </div>
       </div>
-      
-      {notification.style !== "minimal" && (
+    );
+  }
+
+  if (notification.style === "accent-left") {
+    return (
+      <div className={`bg-card border-l-4 ${accent.border} rounded-xl p-4 shadow-lg`}>
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="flex items-center gap-3">
+          <AvatarWithBadge src={notification.avatar} accentColor={notification.accentColor} showBadge={false} />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">{notification.name}</span>{" "}
+              <span className="text-muted-foreground">{notification.action}</span>
+            </p>
+            <p className={`font-semibold ${accent.text}`}>{notification.product}</p>
+            <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "icon-badge") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="flex items-center gap-3">
+          <AvatarWithBadge src={notification.avatar} accentColor={notification.accentColor} />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">{notification.name}</span>
+              {notification.location && (
+                <span className="text-muted-foreground"> from {notification.location}</span>
+              )}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {notification.action}{" "}
+              <span className={`font-semibold ${accent.text}`}>{notification.product}</span>
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "stats") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="absolute -top-2 -left-2">
+          <div className={`p-1.5 rounded-full ${accent.bg} shadow-lg`}>
+            <Bell className="h-3 w-3 text-white" />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <AvatarWithBadge src={notification.avatar} accentColor={notification.accentColor} showBadge={false} />
+          <div className="flex-1 min-w-0">
+            <p className="text-foreground">
+              <span className={`text-xl font-bold ${accent.text}`}>{notification.count?.toLocaleString()}</span>{" "}
+              <span className={`font-semibold ${accent.text}`}>{notification.countLabel}</span>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              in <span className="font-medium text-foreground">{notification.product}</span> {notification.subLabel}
+            </p>
+            {notification.poweredBy && (
+              <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                <Bell className="w-3 h-3" /> by NotifyX
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "flash-sale") {
+    return (
+      <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-950/30 dark:to-blue-950/30 border border-purple-200 dark:border-purple-800 rounded-xl p-4 shadow-lg">
+        {notification.verified && (
+          <div className="absolute top-3 right-12">
+            <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+              <Verified className="w-3 h-3 text-white" />
+            </div>
+          </div>
+        )}
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="flex items-start gap-4">
+          <div className="relative flex-shrink-0">
+            <div className="bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg p-3 text-center shadow-lg">
+              <span className="text-[10px] font-bold text-white bg-emerald-500 px-1.5 py-0.5 rounded absolute -top-2 left-1/2 -translate-x-1/2">
+                {notification.ctaText}
+              </span>
+              <p className="text-2xl font-bold text-white mt-1">{notification.discount}</p>
+              <p className="text-xs text-white/80">OFF</p>
+            </div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-foreground">{notification.title}</p>
+            <p className="text-sm text-purple-600 dark:text-purple-400">{notification.promoText}</p>
+            <p className="text-xs text-muted-foreground">{notification.subLabel}</p>
+            <div className="flex items-center gap-2 mt-2">
+              <Clock className="w-3 h-3 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">{notification.remaining}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "promo") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="flex items-center gap-3">
+          {notification.avatar && (
+            <img
+              src={notification.avatar}
+              alt=""
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-purple-400 shadow-md"
+            />
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-foreground">{notification.title}</p>
+            <p className="text-sm text-purple-600 dark:text-purple-400">{notification.promoText}</p>
+            <p className="text-xs text-muted-foreground">{notification.subLabel}</p>
+          </div>
+          <Button 
+            size="sm" 
+            className="bg-purple-600 hover:bg-purple-700 text-white text-xs"
+          >
+            {notification.ctaText}
+          </Button>
+        </div>
+        <div className="flex items-center gap-2 mt-2">
+          <Clock className="w-3 h-3 text-muted-foreground" />
+          <span className="text-xs text-muted-foreground">{notification.remaining}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "map") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <div className="flex items-center gap-3">
+          <MapPreview />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-foreground">
+              <span className="font-semibold">{notification.name}</span>
+              {notification.location && (
+                <span className="text-muted-foreground"> from {notification.location}</span>
+              )}
+              {" "}{notification.action}
+            </p>
+            <p className="font-semibold text-primary">{notification.product}</p>
+            <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "minimal") {
+    return (
+      <div className="bg-card border border-card-border rounded-xl p-4 shadow-lg">
+        <button className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+          <X className="w-4 h-4" />
+        </button>
+        <div className="flex items-center gap-3">
+          <div className={`p-3 rounded-xl ${accent.bg} shadow-lg`}>
+            <Bell className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-foreground">
+              <span className="font-bold">{notification.count ? `${Math.floor(notification.count / 1000)}K+` : ""}</span>{" "}
+              {notification.countLabel}
+            </p>
+            <p className={`text-sm ${accent.text}`}>{notification.product}</p>
+            {notification.poweredBy && (
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                <Bell className="w-3 h-3" /> by NotifyX
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "glass") {
+    return (
+      <div className="relative overflow-hidden rounded-xl p-4 shadow-2xl bg-card/80 backdrop-blur-xl border border-white/20 dark:border-white/10">
+        <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
         <div className="absolute top-3 right-3">
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <span className="relative flex h-2 w-2">
@@ -240,9 +562,66 @@ function NotificationCard({ notification }: { notification: NotificationData }) 
             <span className="text-[10px] font-medium">LIVE</span>
           </div>
         </div>
-      )}
-    </div>
-  );
+        <div className="relative flex items-start gap-3">
+          <div className="relative flex-shrink-0">
+            <img
+              src={notification.avatar}
+              alt=""
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-background shadow-lg"
+            />
+            {notification.verified && (
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shadow">
+                <Verified className="w-3 h-3 text-white" />
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0 space-y-1">
+            <p className="font-semibold text-foreground">
+              {notification.name}{" "}
+              <span className="font-normal text-muted-foreground">{notification.action}</span>
+            </p>
+            <p className="text-sm">
+              <span className="font-semibold text-primary">{notification.product}</span>
+            </p>
+            {notification.location && (
+              <div className="flex items-center gap-1">
+                <MapPin className="h-3 w-3 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">{notification.location}</span>
+                <span className="text-xs text-muted-foreground/60">· {notification.time}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "dark") {
+    return (
+      <div className="bg-zinc-900 text-white border border-zinc-800 rounded-xl p-4 shadow-2xl">
+        <div className="flex items-start gap-3">
+          <div className="relative flex-shrink-0">
+            <img
+              src={notification.avatar}
+              alt=""
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-zinc-700 shadow-lg"
+            />
+          </div>
+          <div className="flex-1 min-w-0 space-y-1">
+            <p className="font-semibold text-white">
+              {notification.name}{" "}
+              <span className="font-normal text-zinc-400">{notification.action}</span>
+            </p>
+            {notification.rating && <StarRating rating={notification.rating} />}
+            <p className="text-sm italic text-zinc-300">{notification.product}</p>
+            <p className="text-xs text-zinc-500">{notification.time}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export function NotificationPreview() {
@@ -255,13 +634,28 @@ export function NotificationPreview() {
       setTimeout(() => {
         setCurrentIndex((prev) => (prev + 1) % notifications.length);
         setIsVisible(true);
-      }, 400);
-    }, 4500);
+      }, 350);
+    }, 4000);
 
     return () => clearInterval(interval);
   }, []);
 
   const notification = notifications[currentIndex];
+
+  const styleLabels: Record<NotificationStyle, string> = {
+    "classic": "Classic",
+    "minimal": "Minimal",
+    "gradient-border": "Gradient Border",
+    "glass": "Glassmorphism",
+    "dark": "Dark Mode",
+    "accent-left": "Accent Border",
+    "icon-badge": "Icon Badge",
+    "promo": "Promo CTA",
+    "stats": "Stats Counter",
+    "map": "Map Preview",
+    "enrollment": "Enrollment",
+    "flash-sale": "Flash Sale",
+  };
 
   return (
     <div className="relative w-full max-w-sm">
@@ -269,22 +663,20 @@ export function NotificationPreview() {
         {isVisible && (
           <motion.div
             key={notification.id}
-            initial={{ opacity: 0, y: 30, scale: 0.9, rotateX: -15 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95, rotateX: 10 }}
+            initial={{ opacity: 0, y: 30, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
             transition={{ 
-              duration: 0.4, 
+              duration: 0.35, 
               ease: [0.23, 1, 0.32, 1],
-              opacity: { duration: 0.3 }
             }}
-            style={{ perspective: 1000 }}
           >
             <NotificationCard notification={notification} />
           </motion.div>
         )}
       </AnimatePresence>
       
-      <div className="flex justify-center items-center gap-2 mt-6">
+      <div className="flex justify-center items-center gap-1.5 mt-6 flex-wrap max-w-xs mx-auto">
         {notifications.map((n, index) => (
           <button
             key={n.id}
@@ -297,7 +689,7 @@ export function NotificationPreview() {
             }}
             className={`transition-all duration-300 rounded-full ${
               index === currentIndex
-                ? "w-8 h-2 bg-primary"
+                ? "w-6 h-2 bg-primary"
                 : "w-2 h-2 bg-muted hover:bg-muted-foreground/50"
             }`}
             aria-label={`View notification ${index + 1}`}
@@ -307,7 +699,10 @@ export function NotificationPreview() {
       
       <div className="mt-4 text-center">
         <span className="text-xs text-muted-foreground">
-          Style: <span className="font-medium capitalize text-foreground">{notification.style}</span>
+          Theme: <span className="font-semibold text-primary">{styleLabels[notification.style]}</span>
+        </span>
+        <span className="text-xs text-muted-foreground ml-2">
+          ({currentIndex + 1}/{notifications.length})
         </span>
       </div>
     </div>
