@@ -161,10 +161,23 @@
 
       var avatar = document.createElement('div');
       applyStyles(avatar, styles.avatar);
-      avatar.style.backgroundColor = getRandomColor();
-      avatar.style.color = '#ffffff';
       
-      if (data.avatar) {
+      if (data.icon) {
+        avatar.style.backgroundColor = data.iconBg || 'transparent';
+        if (data.iconBorder) {
+          avatar.style.border = '3px solid ' + data.iconBorder;
+        }
+        var img = document.createElement('img');
+        img.src = data.icon;
+        img.alt = data.title || 'Icon';
+        img.style.width = data.iconBorder ? '85%' : '100%';
+        img.style.height = data.iconBorder ? '85%' : '100%';
+        img.style.borderRadius = '50%';
+        img.style.objectFit = 'cover';
+        avatar.appendChild(img);
+      } else if (data.avatar) {
+        avatar.style.backgroundColor = getRandomColor();
+        avatar.style.color = '#ffffff';
         var img = document.createElement('img');
         img.src = data.avatar;
         img.alt = data.name || 'User';
@@ -174,6 +187,8 @@
         img.style.objectFit = 'cover';
         avatar.appendChild(img);
       } else {
+        avatar.style.backgroundColor = getRandomColor();
+        avatar.style.color = '#ffffff';
         avatar.textContent = getInitials(data.name || data.title);
       }
 
@@ -299,9 +314,9 @@
       return [
         { id: 1, name: 'Sarah Chen', action: 'purchased', product: 'Pro Plan', location: 'San Francisco, CA', timestamp: new Date(Date.now() - 120000) },
         { id: 2, name: 'Michael Torres', action: 'signed up', product: '', location: 'Austin, TX', timestamp: new Date(Date.now() - 300000) },
-        { id: 3, name: 'Emma Wilson', action: 'left a review', product: '5 stars', location: 'London, UK', timestamp: new Date(Date.now() - 600000) },
-        { id: 4, name: 'James Park', action: 'purchased', product: 'Starter Plan', location: 'Seattle, WA', timestamp: new Date(Date.now() - 900000) },
-        { id: 5, name: 'Lisa Anderson', action: 'signed up', product: '', location: 'New York, NY', timestamp: new Date(Date.now() - 1200000) }
+        { id: 3, title: 'New Subscriber', message: 'Someone just joined the waitlist', icon: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face', iconBorder: '#fbbf24', timestamp: new Date(Date.now() - 600000) },
+        { id: 4, title: 'Revenue Update', message: 'Monthly goal reached', icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2322c55e"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>', iconBg: '#dcfce7', timestamp: new Date(Date.now() - 900000) },
+        { id: 5, name: 'Lisa Anderson', action: 'left a 5-star review', product: '', location: 'New York, NY', timestamp: new Date(Date.now() - 1200000) }
       ];
     }
 

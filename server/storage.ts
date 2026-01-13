@@ -178,13 +178,13 @@ export class DatabaseStorage implements IStorage {
       const timeDiff = Math.floor((Date.now() - new Date(event.createdAt).getTime()) / 60000);
       const timeStr = timeDiff < 1 ? "just now" : timeDiff < 60 ? `${timeDiff} minutes ago` : `${Math.floor(timeDiff / 60)} hours ago`;
       
-      return {
+      const notification: WidgetNotification = {
         id: event.id,
         type: event.eventType,
-        title: event.eventType === "purchase" ? "New Purchase" : 
+        title: event.title || (event.eventType === "purchase" ? "New Purchase" : 
                event.eventType === "signup" ? "New Sign-up" : 
-               event.eventType === "review" ? "New Review" : "Activity",
-        message: event.customerName ? `${event.customerName} ${event.eventType === "purchase" ? "purchased" : event.eventType === "signup" ? "joined" : "left a review"}` : "Someone",
+               event.eventType === "review" ? "New Review" : "Activity"),
+        message: event.message || (event.customerName ? `${event.customerName} ${event.eventType === "purchase" ? "purchased" : event.eventType === "signup" ? "joined" : "left a review"}` : "Someone"),
         name: event.customerName || undefined,
         location: event.customerLocation || undefined,
         product: event.productName || undefined,
@@ -193,6 +193,14 @@ export class DatabaseStorage implements IStorage {
         time: timeStr,
         avatar: sampleAvatars[index % sampleAvatars.length],
       };
+      
+      if (event.icon) {
+        (notification as any).icon = event.icon;
+        if (event.iconBorder) (notification as any).iconBorder = event.iconBorder;
+        if (event.iconBg) (notification as any).iconBg = event.iconBg;
+      }
+      
+      return notification;
     });
   }
 

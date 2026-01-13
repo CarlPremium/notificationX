@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Check, Copy, Code, Globe, Zap, Settings } from "lucide-react";
+import { Check, Copy, Code, Globe, Zap, Settings, Download, FolderDown, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { SiWordpress, SiShopify, SiWebflow, SiWix, SiNextdotjs, SiReact } from "react-icons/si";
+import { SiWordpress, SiShopify, SiWebflow, SiWix, SiNextdotjs, SiReact, SiGithub } from "react-icons/si";
 
 const PROJECT_ID = "px_demo_123abc";
 
@@ -435,6 +435,68 @@ export default function InstallPage() {
 </script>`}
             label="Manual initialization"
           />
+        </CardContent>
+      </Card>
+
+      <Card className="border-card-border">
+        <CardHeader className="flex flex-row items-center gap-3 pb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Download className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-lg">Download Project Code</h3>
+            <p className="text-sm text-muted-foreground">Get the full source code for self-hosting</p>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Want to host NotifyX yourself? Download the complete source code:
+          </p>
+          
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Card className="border-border">
+              <CardContent className="p-4 flex items-start gap-4">
+                <div className="p-2 rounded-lg bg-muted">
+                  <FolderDown className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-sm">Download as ZIP</h4>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    In Replit, click the three dots menu in the Files panel and select "Download as zip"
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-border">
+              <CardContent className="p-4 flex items-start gap-4">
+                <div className="p-2 rounded-lg bg-muted">
+                  <SiGithub className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-sm">Push to GitHub</h4>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Connect your GitHub account in the Version Control tab
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div className="p-4 bg-muted/30 rounded-lg border border-border space-y-3">
+            <p className="text-sm font-medium">Quick Download Steps:</p>
+            <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
+              <li>Click the <strong>Files</strong> panel in the left sidebar</li>
+              <li>Click the <strong>three dots menu (⋮)</strong> at the top of the file tree</li>
+              <li>Select <strong>"Download as zip"</strong></li>
+              <li>Extract and run locally with <code className="px-1 py-0.5 bg-muted rounded text-xs">npm install && npm run dev</code></li>
+            </ol>
+          </div>
+          
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Self-hosting requires Node.js 20+ and PostgreSQL</span>
+          </div>
         </CardContent>
       </Card>
 

@@ -32,6 +32,11 @@ const genericWebhookSchema = z.object({
   currency: z.string().optional(),
   rating: z.number().optional(),
   review_text: z.string().optional(),
+  title: z.string().optional(),
+  message: z.string().optional(),
+  icon: z.string().optional(),
+  icon_border: z.string().optional(),
+  icon_bg: z.string().optional(),
   metadata: z.record(z.any()).optional(),
 });
 
@@ -310,6 +315,11 @@ export async function registerRoutes(
         currency: data.currency,
         rating: data.rating,
         reviewText: data.review_text,
+        title: data.title,
+        message: data.message,
+        icon: data.icon,
+        iconBorder: data.icon_border,
+        iconBg: data.icon_bg,
         metadata: data.metadata ? JSON.stringify(data.metadata) : undefined,
       });
 
