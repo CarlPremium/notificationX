@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,3 +16,81 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  icon: text("icon"),
+  enabled: boolean("enabled").notNull().default(true),
+  position: text("position").notNull().default("bottom-left"),
+  displayDuration: integer("display_duration").notNull().default(5),
+  delayBetween: integer("delay_between").notNull().default(10),
+  showOnMobile: boolean("show_on_mobile").notNull().default(true),
+  views: integer("views").notNull().default(0),
+  clicks: integer("clicks").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  views: true,
+  clicks: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
+export const integrations = pgTable("integrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  apiKey: text("api_key"),
+  webhookUrl: text("webhook_url"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertIntegrationSchema = createInsertSchema(integrations).omit({
+  id: true,
+  enabled: true,
+  createdAt: true,
+});
+
+export type InsertIntegration = z.infer<typeof insertIntegrationSchema>;
+export type Integration = typeof integrations.$inferSelect;
+
+export type NotificationType = "sale" | "signup" | "review" | "custom" | "visitor";
+export type NotificationPosition = "bottom-left" | "bottom-right" | "top-left" | "top-right";
+
+export interface AnalyticsSummary {
+  totalViews: number;
+  totalClicks: number;
+  clickThroughRate: number;
+  activeNotifications: number;
+  integrationsConnected: number;
+}
+
+export interface DailyAnalytics {
+  date: string;
+  views: number;
+  clicks: number;
+}
+
+export const notificationTypeLabels: Record<NotificationType, string> = {
+  sale: "Sales Alert",
+  signup: "Sign-up Notification",
+  review: "Review Alert",
+  custom: "Custom Notification",
+  visitor: "Live Visitor Count",
+};
+
+export const positionLabels: Record<NotificationPosition, string> = {
+  "bottom-left": "Bottom Left",
+  "bottom-right": "Bottom Right",
+  "top-left": "Top Left",
+  "top-right": "Top Right",
+};
