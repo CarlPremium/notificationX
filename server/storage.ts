@@ -40,7 +40,7 @@ export interface IStorage {
   
   createWebhookEvent(event: InsertWebhookEvent): Promise<WebhookEvent>;
   getRecentWebhookEvents(limit?: number): Promise<WebhookEvent[]>;
-  getWidgetNotifications(): Promise<WidgetNotification[]>;
+  getWidgetNotifications(projectId: string): Promise<WidgetNotification[]>;
   
   seedDataIfEmpty(): Promise<void>;
 }
@@ -159,8 +159,12 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(webhookEvents).orderBy(desc(webhookEvents.createdAt)).limit(limit);
   }
 
-  async getWidgetNotifications(): Promise<WidgetNotification[]> {
-    const events = await db.select().from(webhookEvents).orderBy(desc(webhookEvents.createdAt)).limit(20);
+  async getWidgetNotifications(projectId: string): Promise<WidgetNotification[]> {
+    const events = await db.select()
+      .from(webhookEvents)
+      .where(eq(webhookEvents.projectId, projectId))
+      .orderBy(desc(webhookEvents.createdAt))
+      .limit(20);
     
     const sampleAvatars = [
       "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face",

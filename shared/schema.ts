@@ -97,6 +97,7 @@ export const positionLabels: Record<NotificationPosition, string> = {
 
 export const webhookEvents = pgTable("webhook_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: text("project_id").notNull().default("px_demo_123abc"),
   source: text("source").notNull(),
   eventType: text("event_type").notNull(),
   customerName: text("customer_name"),

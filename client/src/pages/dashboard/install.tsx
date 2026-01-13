@@ -3,107 +3,171 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, Copy, CheckCircle } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Check, Copy, Code, Globe, Zap, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { SiWordpress, SiShopify, SiWebflow, SiWix, SiNextdotjs, SiReact } from "react-icons/si";
 
-const installationSteps = [
-  {
-    step: 1,
-    title: "Install the package",
-    description: "Add NotifyX to your project using your preferred package manager.",
-  },
-  {
-    step: 2,
-    title: "Add the component",
-    description: "Initialize NotifyX in your application's root component.",
-  },
-  {
-    step: 3,
-    title: "Track events",
-    description: "Start tracking purchases, sign-ups, and custom events.",
-  },
+const PROJECT_ID = "px_demo_123abc";
+
+interface Platform {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  description: string;
+  category: "nocode" | "code";
+}
+
+const platforms: Platform[] = [
+  { id: "html", name: "HTML / Any Website", icon: <Code className="h-5 w-5" />, description: "Works with any HTML website", category: "nocode" },
+  { id: "wordpress", name: "WordPress", icon: <SiWordpress className="h-5 w-5" />, description: "Add to theme or plugin", category: "nocode" },
+  { id: "shopify", name: "Shopify", icon: <SiShopify className="h-5 w-5" />, description: "Add to theme.liquid", category: "nocode" },
+  { id: "webflow", name: "Webflow", icon: <SiWebflow className="h-5 w-5" />, description: "Custom code embed", category: "nocode" },
+  { id: "wix", name: "Wix", icon: <SiWix className="h-5 w-5" />, description: "Add via Velo or custom code", category: "nocode" },
+  { id: "carrd", name: "Carrd", icon: <Globe className="h-5 w-5" />, description: "Embed component", category: "nocode" },
+  { id: "bubble", name: "Bubble", icon: <Globe className="h-5 w-5" />, description: "HTML element", category: "nocode" },
+  { id: "nextjs", name: "Next.js", icon: <SiNextdotjs className="h-5 w-5" />, description: "Script component", category: "code" },
+  { id: "react", name: "React", icon: <SiReact className="h-5 w-5" />, description: "useEffect hook", category: "code" },
 ];
 
-const codeExamples = {
-  install: {
-    npm: "npm install @notifyx/react",
-    yarn: "yarn add @notifyx/react",
-    pnpm: "pnpm add @notifyx/react",
-  },
-  nextjs: `// app/layout.tsx or pages/_app.tsx
-import { NotifyX } from '@notifyx/react';
+type Position = "bottom-left" | "bottom-right" | "top-left" | "top-right";
+type Theme = "light" | "dark" | "gradient";
 
-export default function RootLayout({ children }) {
+function getBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return "https://your-domain.com";
+}
+
+function generateScriptTag(projectId: string, position: Position, theme: Theme): string {
+  const baseUrl = getBaseUrl();
+  return `<script src="${baseUrl}/widget.js" data-notifyx-id="${projectId}" data-position="${position}" data-theme="${theme}"></script>`;
+}
+
+function generateCodeSnippets(projectId: string, position: Position, theme: Theme) {
+  const baseUrl = getBaseUrl();
+  const scriptTag = generateScriptTag(projectId, position, theme);
+
+  return {
+    html: `<!-- Add this before the closing </body> tag -->
+${scriptTag}`,
+
+    wordpress: `<!-- Add this to your theme's footer.php before </body> -->
+<!-- Or use a plugin like "Insert Headers and Footers" -->
+${scriptTag}
+
+<!-- Alternative: Add to functions.php -->
+<?php
+function add_notifyx_widget() {
+    echo '${scriptTag.replace(/'/g, "\\'")}';
+}
+add_action('wp_footer', 'add_notifyx_widget');
+?>`,
+
+    shopify: `<!-- Add this to your theme.liquid file before </body> -->
+<!-- Go to Online Store > Themes > Edit Code > Layout > theme.liquid -->
+${scriptTag}`,
+
+    webflow: `<!-- Add this via Project Settings > Custom Code > Footer Code -->
+<!-- Or use an Embed element on specific pages -->
+${scriptTag}`,
+
+    wix: `<!-- Option 1: Add via Wix Editor -->
+<!-- Settings > Advanced > Custom Code > Add to Body (end) -->
+${scriptTag}
+
+<!-- Option 2: Using Velo (formerly Wix Code) -->
+// Add to masterPage.js
+$w.onReady(function () {
+    $w('#html1').postMessage({
+        type: 'loadNotifyX',
+        projectId: '${projectId}'
+    });
+});`,
+
+    carrd: `<!-- Add an Embed component -->
+<!-- 1. Add an Embed element to your page -->
+<!-- 2. Set Type to "Code" -->
+<!-- 3. Paste this code: -->
+${scriptTag}`,
+
+    bubble: `<!-- Add an HTML element to your page -->
+<!-- 1. Add an HTML element -->
+<!-- 2. Paste this code: -->
+${scriptTag}`,
+
+    nextjs: `// app/layout.tsx (App Router) or pages/_app.tsx (Pages Router)
+import Script from 'next/script';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html>
+    <html lang="en">
       <body>
-        <NotifyX projectId="px_demo_123abc" />
         {children}
+        <Script
+          src="${baseUrl}/widget.js"
+          data-notifyx-id="${projectId}"
+          data-position="${position}"
+          data-theme="${theme}"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
 }`,
-  react: `// App.tsx or index.tsx
-import { NotifyX } from '@notifyx/react';
+
+    react: `// App.tsx or your root component
+import { useEffect } from 'react';
 
 function App() {
-  return (
-    <>
-      <NotifyX projectId="px_demo_123abc" />
-      {/* Your app components */}
-    </>
-  );
-}`,
-  tracking: `// Track a purchase event
-import { notifyx } from '@notifyx/react';
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = '${baseUrl}/widget.js';
+    script.setAttribute('data-notifyx-id', '${projectId}');
+    script.setAttribute('data-position', '${position}');
+    script.setAttribute('data-theme', '${theme}');
+    script.async = true;
+    document.body.appendChild(script);
 
-async function handlePurchase(order) {
-  // After successful payment
-  await notifyx.track('purchase', {
-    name: order.customerName,
-    location: order.city,
-    product: order.productName,
-    value: order.total
-  });
+    return () => {
+      document.body.removeChild(script);
+      if (window.NotifyX) {
+        window.NotifyX.destroy();
+      }
+    };
+  }, []);
+
+  return (
+    <div>
+      {/* Your app content */}
+    </div>
+  );
 }
 
-// Track a sign-up event
-await notifyx.track('signup', {
-  name: 'John Doe',
-  location: 'San Francisco'
-});
-
-// Track a custom event
-await notifyx.track('custom', {
-  title: 'New Feature Launch',
-  message: 'Check out our latest update!'
-});`,
-  backend: `// Node.js / Express backend
-const { NotifyX } = require('@notifyx/node');
-
-const notifyx = new NotifyX({
-  projectId: 'px_demo_123abc',
-  apiKey: process.env.NOTIFYX_API_KEY
-});
-
-// Track events from your backend
-app.post('/api/checkout', async (req, res) => {
-  const order = await processPayment(req.body);
-  
-  await notifyx.track('purchase', {
-    name: order.customer.name,
-    location: order.customer.city,
-    product: order.items[0].name
-  });
-  
-  res.json({ success: true });
-});`,
-};
+// Don't forget to add type declaration if using TypeScript
+declare global {
+  interface Window {
+    NotifyX?: {
+      init: (options: any) => void;
+      destroy: () => void;
+      show: () => void;
+      stop: () => void;
+      start: () => void;
+    };
+  }
+}`,
+  };
+}
 
 export default function InstallPage() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [installMethod, setInstallMethod] = useState<"npm" | "yarn" | "pnpm">("npm");
+  const [selectedPlatform, setSelectedPlatform] = useState<string>("html");
+  const [position, setPosition] = useState<Position>("bottom-left");
+  const [theme, setTheme] = useState<Theme>("light");
   const { toast } = useToast();
+
+  const codeSnippets = generateCodeSnippets(PROJECT_ID, position, theme);
 
   const handleCopy = (code: string, label: string) => {
     navigator.clipboard.writeText(code);
@@ -118,14 +182,12 @@ export default function InstallPage() {
   const CodeBlock = ({
     code,
     label,
-    language = "javascript",
   }: {
     code: string;
     label: string;
-    language?: string;
   }) => (
     <div className="relative group">
-      <pre className="p-4 overflow-x-auto text-sm font-mono bg-muted/30 rounded-md border border-border">
+      <pre className="p-4 overflow-x-auto text-sm font-mono bg-muted/30 rounded-md border border-border whitespace-pre-wrap break-all">
         <code>{code}</code>
       </pre>
       <Button
@@ -144,133 +206,248 @@ export default function InstallPage() {
     </div>
   );
 
+  const currentPlatform = platforms.find(p => p.id === selectedPlatform);
+
   return (
     <div className="p-6 md:p-8 space-y-8">
       <div>
-        <h1 className="font-bold text-2xl md:text-3xl">Install Code</h1>
+        <h1 className="font-bold text-2xl md:text-3xl">Install Widget</h1>
         <p className="text-muted-foreground">
-          Add NotifyX to your application in just a few steps
+          Add NotifyX to any website with a simple script tag
         </p>
       </div>
 
       <Card className="border-card-border bg-primary/5">
         <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-1">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
               <h3 className="font-semibold">Your Project ID</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Use this ID to initialize NotifyX in your application.
+                This ID identifies your project for all notifications.
               </p>
-              <div className="mt-4 p-3 bg-background rounded-md border border-border flex items-center justify-between gap-4">
-                <code className="text-sm font-mono">px_demo_123abc</code>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleCopy("px_demo_123abc", "Project ID")}
-                  data-testid="button-copy-project-id"
-                >
-                  {copiedCode === "Project ID" ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
             </div>
-            <Badge variant="secondary">Demo Mode</Badge>
+            <div className="flex items-center gap-2">
+              <code className="px-3 py-2 bg-background rounded-md border border-border text-sm font-mono">
+                {PROJECT_ID}
+              </code>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => handleCopy(PROJECT_ID, "Project ID")}
+                data-testid="button-copy-project-id"
+              >
+                {copiedCode === "Project ID" ? (
+                  <Check className="h-4 w-4 text-emerald-500" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </Button>
+              <Badge variant="secondary">Demo Mode</Badge>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {installationSteps.map((item) => (
-          <Card key={item.step} className="border-card-border">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                  {item.step}
-                </div>
-                <h3 className="font-semibold">{item.title}</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">{item.description}</p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="grid md:grid-cols-3 gap-6">
+        <Card className="border-card-border hover-elevate">
+          <CardContent className="p-6 flex items-start gap-4">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Zap className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold">One-Line Setup</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Just paste one script tag - no coding required
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-card-border hover-elevate">
+          <CardContent className="p-6 flex items-start gap-4">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Globe className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold">Works Everywhere</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Compatible with all major platforms
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-card-border hover-elevate">
+          <CardContent className="p-6 flex items-start gap-4">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Settings className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold">Customizable</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Position, theme, and timing options
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <Card className="border-card-border">
-        <CardHeader className="pb-4">
-          <h3 className="font-semibold text-lg">Step 1: Install Package</h3>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
+          <h3 className="font-semibold text-lg">Customize Your Widget</h3>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Tabs value={installMethod} onValueChange={(v) => setInstallMethod(v as any)}>
-            <TabsList>
-              <TabsTrigger value="npm">npm</TabsTrigger>
-              <TabsTrigger value="yarn">yarn</TabsTrigger>
-              <TabsTrigger value="pnpm">pnpm</TabsTrigger>
-            </TabsList>
-            <TabsContent value="npm" className="mt-4">
-              <CodeBlock code={codeExamples.install.npm} label="npm install" />
-            </TabsContent>
-            <TabsContent value="yarn" className="mt-4">
-              <CodeBlock code={codeExamples.install.yarn} label="yarn install" />
-            </TabsContent>
-            <TabsContent value="pnpm" className="mt-4">
-              <CodeBlock code={codeExamples.install.pnpm} label="pnpm install" />
-            </TabsContent>
-          </Tabs>
+        <CardContent className="space-y-6">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Position</label>
+              <Select value={position} onValueChange={(v) => setPosition(v as Position)}>
+                <SelectTrigger data-testid="select-position">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-left">Bottom Left</SelectItem>
+                  <SelectItem value="bottom-right">Bottom Right</SelectItem>
+                  <SelectItem value="top-left">Top Left</SelectItem>
+                  <SelectItem value="top-right">Top Right</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Theme</label>
+              <Select value={theme} onValueChange={(v) => setTheme(v as Theme)}>
+                <SelectTrigger data-testid="select-theme">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="light">Light</SelectItem>
+                  <SelectItem value="dark">Dark</SelectItem>
+                  <SelectItem value="gradient">Gradient</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="p-4 bg-muted/30 rounded-lg border border-border">
+            <p className="text-sm font-medium mb-2">Preview Script Tag:</p>
+            <code className="text-xs font-mono text-muted-foreground break-all">
+              {generateScriptTag(PROJECT_ID, position, theme)}
+            </code>
+          </div>
         </CardContent>
       </Card>
 
       <Card className="border-card-border">
         <CardHeader className="pb-4">
-          <h3 className="font-semibold text-lg">Step 2: Initialize NotifyX</h3>
+          <h3 className="font-semibold text-lg">Choose Your Platform</h3>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Tabs defaultValue="nextjs">
+        <CardContent className="space-y-6">
+          <Tabs defaultValue="nocode">
             <TabsList>
-              <TabsTrigger value="nextjs">Next.js</TabsTrigger>
-              <TabsTrigger value="react">React</TabsTrigger>
+              <TabsTrigger value="nocode">No-Code Platforms</TabsTrigger>
+              <TabsTrigger value="code">Developer Frameworks</TabsTrigger>
             </TabsList>
-            <TabsContent value="nextjs" className="mt-4">
-              <CodeBlock code={codeExamples.nextjs} label="Next.js setup" />
+            <TabsContent value="nocode" className="mt-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {platforms.filter(p => p.category === "nocode").map((platform) => (
+                  <button
+                    key={platform.id}
+                    onClick={() => setSelectedPlatform(platform.id)}
+                    className={`p-4 rounded-lg border text-left transition-all hover-elevate ${
+                      selectedPlatform === platform.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border"
+                    }`}
+                    data-testid={`button-platform-${platform.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="text-muted-foreground">{platform.icon}</div>
+                      <div>
+                        <div className="font-medium text-sm">{platform.name}</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </TabsContent>
-            <TabsContent value="react" className="mt-4">
-              <CodeBlock code={codeExamples.react} label="React setup" />
+            <TabsContent value="code" className="mt-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {platforms.filter(p => p.category === "code").map((platform) => (
+                  <button
+                    key={platform.id}
+                    onClick={() => setSelectedPlatform(platform.id)}
+                    className={`p-4 rounded-lg border text-left transition-all hover-elevate ${
+                      selectedPlatform === platform.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border"
+                    }`}
+                    data-testid={`button-platform-${platform.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="text-muted-foreground">{platform.icon}</div>
+                      <div>
+                        <div className="font-medium text-sm">{platform.name}</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
 
+      {currentPlatform && (
+        <Card className="border-card-border">
+          <CardHeader className="flex flex-row items-center gap-3 pb-4">
+            <div className="p-2 rounded-lg bg-muted">{currentPlatform.icon}</div>
+            <div>
+              <h3 className="font-semibold text-lg">{currentPlatform.name} Installation</h3>
+              <p className="text-sm text-muted-foreground">{currentPlatform.description}</p>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <CodeBlock
+              code={codeSnippets[selectedPlatform as keyof typeof codeSnippets] || codeSnippets.html}
+              label={`${currentPlatform.name} code`}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="border-card-border">
         <CardHeader className="pb-4">
-          <h3 className="font-semibold text-lg">Step 3: Track Events</h3>
+          <h3 className="font-semibold text-lg">Advanced: Manual Initialization</h3>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Tabs defaultValue="frontend">
-            <TabsList>
-              <TabsTrigger value="frontend">Frontend</TabsTrigger>
-              <TabsTrigger value="backend">Backend (Node.js)</TabsTrigger>
-            </TabsList>
-            <TabsContent value="frontend" className="mt-4">
-              <CodeBlock code={codeExamples.tracking} label="Frontend tracking" />
-            </TabsContent>
-            <TabsContent value="backend" className="mt-4">
-              <CodeBlock code={codeExamples.backend} label="Backend tracking" />
-            </TabsContent>
-          </Tabs>
+          <p className="text-sm text-muted-foreground">
+            For more control, you can manually initialize the widget with custom options:
+          </p>
+          <CodeBlock
+            code={`<script src="${getBaseUrl()}/widget.js"></script>
+<script>
+  // Initialize with custom options
+  NotifyX.init({
+    projectId: '${PROJECT_ID}',
+    position: '${position}',
+    theme: '${theme}',
+    delay: 3000,        // Initial delay before first notification (ms)
+    duration: 5000,     // How long each notification shows (ms)
+    interval: 8000      // Time between notifications (ms)
+  });
+</script>`}
+            label="Manual initialization"
+          />
         </CardContent>
       </Card>
 
       <Card className="border-card-border border-emerald-500/30 bg-emerald-500/5">
         <CardContent className="p-6">
           <div className="flex items-start gap-4">
-            <CheckCircle className="h-5 w-5 text-emerald-500 flex-shrink-0 mt-0.5" />
+            <Check className="h-5 w-5 text-emerald-500 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold">You're all set!</h3>
+              <h3 className="font-semibold">That's it!</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Once you've completed these steps, your notifications will start appearing
-                automatically. Head to the Dashboard to monitor your performance.
+                Once you've added the script to your website, notifications will start appearing
+                automatically. Head to the Dashboard to create custom notifications and connect
+                integrations for real-time data.
               </p>
             </div>
           </div>

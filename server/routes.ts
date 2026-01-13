@@ -3,8 +3,11 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertNotificationSchema, insertIntegrationSchema, insertWebhookEventSchema } from "@shared/schema";
 import { z } from "zod";
+import * as fs from "fs";
+import * as path from "path";
 
 const stripeWebhookSchema = z.object({
+  project_id: z.string().optional(),
   type: z.string(),
   data: z.object({
     object: z.object({
@@ -19,6 +22,7 @@ const stripeWebhookSchema = z.object({
 });
 
 const genericWebhookSchema = z.object({
+  project_id: z.string().min(1, "project_id is required"),
   event_type: z.string(),
   customer_name: z.string().optional(),
   customer_email: z.string().optional(),
@@ -32,6 +36,7 @@ const genericWebhookSchema = z.object({
 });
 
 const shopifyWebhookSchema = z.object({
+  project_id: z.string().optional(),
   id: z.number().optional(),
   email: z.string().optional(),
   total_price: z.string().optional(),
@@ -58,6 +63,21 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   await storage.seedDataIfEmpty();
+
+  app.get("/widget.js", (req, res) => {
+    res.setHeader("Content-Type", "application/javascript");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    
+    const widgetPath = path.join(process.cwd(), "public", "widget.js");
+    
+    if (fs.existsSync(widgetPath)) {
+      const widgetCode = fs.readFileSync(widgetPath, "utf-8");
+      res.send(widgetCode);
+    } else {
+      res.status(404).send("// Widget not found");
+    }
+  });
   
   app.get("/api/notifications", async (req, res) => {
     try {
@@ -205,14 +225,17 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid webhook payload" });
       }
 
-      const { type, data } = parseResult.data;
+      const { project_id, type, data } = parseResult.data;
       const obj = data.object;
+      
+      const projectId = project_id || obj.metadata?.project_id || "px_demo_123abc";
 
       let eventType = "purchase";
       if (type.includes("subscription")) eventType = "subscription";
       if (type.includes("customer.created")) eventType = "signup";
 
       const event = await storage.createWebhookEvent({
+        projectId,
         source: "stripe",
         eventType,
         customerName: obj.customer_name || obj.metadata?.customer_name,
@@ -242,8 +265,10 @@ export async function registerRoutes(
       }
 
       const body = parseResult.data;
+      const projectId = body.project_id || "px_demo_123abc";
       
       const event = await storage.createWebhookEvent({
+        projectId,
         source: "shopify",
         eventType: "purchase",
         customerName: body.customer?.first_name ? `${body.customer.first_name} ${body.customer.last_name || ""}`.trim() : undefined,
@@ -274,6 +299,7 @@ export async function registerRoutes(
 
       const data = parseResult.data;
       const event = await storage.createWebhookEvent({
+        projectId: data.project_id,
         source: "custom",
         eventType: data.event_type,
         customerName: data.customer_name,
@@ -311,8 +337,18 @@ export async function registerRoutes(
       res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type");
       
-      const notifications = await storage.getWidgetNotifications();
-      res.json(notifications);
+      const projectId = req.query.projectId as string;
+      
+      if (!projectId) {
+        return res.status(400).json({ error: "projectId is required" });
+      }
+
+      const notifications = await storage.getWidgetNotifications(projectId);
+      res.json({ 
+        projectId,
+        notifications,
+        count: notifications.length 
+      });
     } catch (error) {
       console.error("Error fetching widget notifications:", error);
       res.status(500).json({ error: "Failed to fetch widget notifications" });
