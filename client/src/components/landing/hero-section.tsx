@@ -76,7 +76,7 @@ export function HeroSection() {
                     yoursite.com
                   </span>
                 </div>
-                <div className="bg-background rounded-md p-4 min-h-[200px] flex items-end">
+                <div className="bg-gradient-to-b from-muted/30 to-background rounded-md p-6 min-h-[280px] flex items-center justify-center">
                   <NotificationPreview />
                 </div>
               </div>
