@@ -94,3 +94,43 @@ export const positionLabels: Record<NotificationPosition, string> = {
   "top-left": "Top Left",
   "top-right": "Top Right",
 };
+
+export const webhookEvents = pgTable("webhook_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  source: text("source").notNull(),
+  eventType: text("event_type").notNull(),
+  customerName: text("customer_name"),
+  customerEmail: text("customer_email"),
+  customerLocation: text("customer_location"),
+  productName: text("product_name"),
+  amount: text("amount"),
+  currency: text("currency"),
+  rating: integer("rating"),
+  reviewText: text("review_text"),
+  metadata: text("metadata"),
+  processed: boolean("processed").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertWebhookEventSchema = createInsertSchema(webhookEvents).omit({
+  id: true,
+  processed: true,
+  createdAt: true,
+});
+
+export type InsertWebhookEvent = z.infer<typeof insertWebhookEventSchema>;
+export type WebhookEvent = typeof webhookEvents.$inferSelect;
+
+export interface WidgetNotification {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  name?: string;
+  location?: string;
+  product?: string;
+  amount?: string;
+  rating?: number;
+  time: string;
+  avatar?: string;
+}

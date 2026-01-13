@@ -5,6 +5,7 @@ import { IntegrationsSection } from "@/components/landing/integrations-section";
 import { CodeSection } from "@/components/landing/code-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { Footer } from "@/components/landing/footer";
+import { LiveNotificationWidget } from "@/components/landing/live-notification-widget";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
         </section>
       </main>
       <Footer />
+      <LiveNotificationWidget />
     </div>
   );
 }

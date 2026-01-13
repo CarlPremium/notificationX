@@ -1,8 +1,56 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertNotificationSchema, insertIntegrationSchema } from "@shared/schema";
+import { insertNotificationSchema, insertIntegrationSchema, insertWebhookEventSchema } from "@shared/schema";
 import { z } from "zod";
+
+const stripeWebhookSchema = z.object({
+  type: z.string(),
+  data: z.object({
+    object: z.object({
+      customer_email: z.string().optional(),
+      customer_name: z.string().optional(),
+      amount: z.number().optional(),
+      amount_total: z.number().optional(),
+      currency: z.string().optional(),
+      metadata: z.record(z.string()).optional(),
+    }).passthrough(),
+  }),
+});
+
+const genericWebhookSchema = z.object({
+  event_type: z.string(),
+  customer_name: z.string().optional(),
+  customer_email: z.string().optional(),
+  customer_location: z.string().optional(),
+  product_name: z.string().optional(),
+  amount: z.string().optional(),
+  currency: z.string().optional(),
+  rating: z.number().optional(),
+  review_text: z.string().optional(),
+  metadata: z.record(z.any()).optional(),
+});
+
+const shopifyWebhookSchema = z.object({
+  id: z.number().optional(),
+  email: z.string().optional(),
+  total_price: z.string().optional(),
+  currency: z.string().optional(),
+  customer: z.object({
+    first_name: z.string().optional(),
+    last_name: z.string().optional(),
+    email: z.string().optional(),
+  }).optional(),
+  shipping_address: z.object({
+    city: z.string().optional(),
+    country: z.string().optional(),
+  }).optional(),
+  line_items: z.array(z.object({
+    title: z.string().optional(),
+    price: z.string().optional(),
+    quantity: z.number().optional(),
+  })).optional(),
+}).passthrough();
 
 export async function registerRoutes(
   httpServer: Server,
@@ -147,6 +195,138 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching daily analytics:", error);
       res.status(500).json({ error: "Failed to fetch daily analytics" });
+    }
+  });
+
+  app.post("/api/webhooks/stripe", async (req, res) => {
+    try {
+      const parseResult = stripeWebhookSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: "Invalid webhook payload" });
+      }
+
+      const { type, data } = parseResult.data;
+      const obj = data.object;
+
+      let eventType = "purchase";
+      if (type.includes("subscription")) eventType = "subscription";
+      if (type.includes("customer.created")) eventType = "signup";
+
+      const event = await storage.createWebhookEvent({
+        source: "stripe",
+        eventType,
+        customerName: obj.customer_name || obj.metadata?.customer_name,
+        customerEmail: obj.customer_email || obj.metadata?.email,
+        customerLocation: obj.metadata?.location,
+        productName: obj.metadata?.product_name,
+        amount: obj.amount_total ? (obj.amount_total / 100).toFixed(2) : obj.amount ? (obj.amount / 100).toFixed(2) : undefined,
+        currency: obj.currency?.toUpperCase(),
+        metadata: JSON.stringify(obj.metadata),
+      });
+
+      res.json({ success: true, eventId: event.id });
+    } catch (error) {
+      console.error("Error processing Stripe webhook:", error);
+      res.status(500).json({ error: "Failed to process webhook" });
+    }
+  });
+
+  app.post("/api/webhooks/shopify", async (req, res) => {
+    try {
+      const parseResult = shopifyWebhookSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid webhook payload",
+          details: parseResult.error.flatten()
+        });
+      }
+
+      const body = parseResult.data;
+      
+      const event = await storage.createWebhookEvent({
+        source: "shopify",
+        eventType: "purchase",
+        customerName: body.customer?.first_name ? `${body.customer.first_name} ${body.customer.last_name || ""}`.trim() : undefined,
+        customerEmail: body.customer?.email || body.email,
+        customerLocation: body.shipping_address?.city ? `${body.shipping_address.city}, ${body.shipping_address.country}` : undefined,
+        productName: body.line_items?.[0]?.title,
+        amount: body.total_price,
+        currency: body.currency,
+        metadata: JSON.stringify(body),
+      });
+
+      res.json({ success: true, eventId: event.id });
+    } catch (error) {
+      console.error("Error processing Shopify webhook:", error);
+      res.status(500).json({ error: "Failed to process webhook" });
+    }
+  });
+
+  app.post("/api/webhooks/generic", async (req, res) => {
+    try {
+      const parseResult = genericWebhookSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid webhook payload",
+          details: parseResult.error.flatten()
+        });
+      }
+
+      const data = parseResult.data;
+      const event = await storage.createWebhookEvent({
+        source: "custom",
+        eventType: data.event_type,
+        customerName: data.customer_name,
+        customerEmail: data.customer_email,
+        customerLocation: data.customer_location,
+        productName: data.product_name,
+        amount: data.amount,
+        currency: data.currency,
+        rating: data.rating,
+        reviewText: data.review_text,
+        metadata: data.metadata ? JSON.stringify(data.metadata) : undefined,
+      });
+
+      res.json({ success: true, eventId: event.id });
+    } catch (error) {
+      console.error("Error processing generic webhook:", error);
+      res.status(500).json({ error: "Failed to process webhook" });
+    }
+  });
+
+  app.get("/api/webhooks/events", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const events = await storage.getRecentWebhookEvents(limit);
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching webhook events:", error);
+      res.status(500).json({ error: "Failed to fetch webhook events" });
+    }
+  });
+
+  app.get("/api/widget/notifications", async (req, res) => {
+    try {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      
+      const notifications = await storage.getWidgetNotifications();
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching widget notifications:", error);
+      res.status(500).json({ error: "Failed to fetch widget notifications" });
+    }
+  });
+
+  app.post("/api/widget/track", async (req, res) => {
+    try {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      const { notificationId, action } = req.body;
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking widget action:", error);
+      res.status(500).json({ error: "Failed to track action" });
     }
   });
 

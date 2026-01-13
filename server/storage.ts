@@ -1,9 +1,10 @@
 import { 
-  users, notifications, integrations,
+  users, notifications, integrations, webhookEvents,
   type User, type InsertUser, 
   type Notification, type InsertNotification,
   type Integration, type InsertIntegration,
-  type AnalyticsSummary, type DailyAnalytics 
+  type WebhookEvent, type InsertWebhookEvent,
+  type AnalyticsSummary, type DailyAnalytics, type WidgetNotification
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count } from "drizzle-orm";
@@ -36,6 +37,10 @@ export interface IStorage {
   
   getAnalyticsSummary(): Promise<AnalyticsSummary>;
   getDailyAnalytics(range: string): Promise<DailyAnalytics[]>;
+  
+  createWebhookEvent(event: InsertWebhookEvent): Promise<WebhookEvent>;
+  getRecentWebhookEvents(limit?: number): Promise<WebhookEvent[]>;
+  getWidgetNotifications(): Promise<WidgetNotification[]>;
   
   seedDataIfEmpty(): Promise<void>;
 }
@@ -143,6 +148,48 @@ export class DatabaseStorage implements IStorage {
     }
 
     return data;
+  }
+
+  async createWebhookEvent(data: InsertWebhookEvent): Promise<WebhookEvent> {
+    const [event] = await db.insert(webhookEvents).values(data).returning();
+    return event;
+  }
+
+  async getRecentWebhookEvents(limit: number = 50): Promise<WebhookEvent[]> {
+    return db.select().from(webhookEvents).orderBy(desc(webhookEvents.createdAt)).limit(limit);
+  }
+
+  async getWidgetNotifications(): Promise<WidgetNotification[]> {
+    const events = await db.select().from(webhookEvents).orderBy(desc(webhookEvents.createdAt)).limit(20);
+    
+    const sampleAvatars = [
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face",
+    ];
+
+    return events.map((event, index) => {
+      const timeDiff = Math.floor((Date.now() - new Date(event.createdAt).getTime()) / 60000);
+      const timeStr = timeDiff < 1 ? "just now" : timeDiff < 60 ? `${timeDiff} minutes ago` : `${Math.floor(timeDiff / 60)} hours ago`;
+      
+      return {
+        id: event.id,
+        type: event.eventType,
+        title: event.eventType === "purchase" ? "New Purchase" : 
+               event.eventType === "signup" ? "New Sign-up" : 
+               event.eventType === "review" ? "New Review" : "Activity",
+        message: event.customerName ? `${event.customerName} ${event.eventType === "purchase" ? "purchased" : event.eventType === "signup" ? "joined" : "left a review"}` : "Someone",
+        name: event.customerName || undefined,
+        location: event.customerLocation || undefined,
+        product: event.productName || undefined,
+        amount: event.amount || undefined,
+        rating: event.rating || undefined,
+        time: timeStr,
+        avatar: sampleAvatars[index % sampleAvatars.length],
+      };
+    });
   }
 
   async seedDataIfEmpty(): Promise<void> {
