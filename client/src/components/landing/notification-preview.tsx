@@ -15,7 +15,10 @@ type NotificationStyle =
   | "stats"
   | "map"
   | "enrollment"
-  | "flash-sale";
+  | "flash-sale"
+  | "custom-avatar"
+  | "brand-icon"
+  | "apple-glass";
 
 interface NotificationData {
   id: number;
@@ -29,6 +32,8 @@ interface NotificationData {
   avatar?: string;
   productImage?: string;
   brandIcon?: string;
+  brandIconBg?: string;
+  avatarBorder?: string;
   time?: string;
   verified?: boolean;
   rating?: number;
@@ -183,6 +188,46 @@ const notifications: NotificationData[] = [
     time: "2 minutes ago",
     verified: true,
     accentColor: "blue",
+  },
+  {
+    id: 13,
+    style: "custom-avatar",
+    type: "custom",
+    title: "Gym Chad",
+    promoText: "Still on couch?",
+    avatar: "https://images.unsplash.com/photo-1618641986557-1ecd230959aa?w=80&h=80&fit=crop&crop=face",
+    avatarBorder: "#fbbf24",
+    time: "just now",
+  },
+  {
+    id: 14,
+    style: "brand-icon",
+    type: "custom",
+    title: "Twitter Revenue in May: $0",
+    promoText: "Consider a career shift",
+    brandIcon: "X",
+    brandIconBg: "black",
+  },
+  {
+    id: 15,
+    style: "brand-icon",
+    type: "custom",
+    title: "Balance: -$1,242.00",
+    promoText: "Another subscription you forgot to cancel",
+    brandIcon: "W",
+    brandIconBg: "emerald",
+  },
+  {
+    id: 16,
+    style: "apple-glass",
+    type: "sale",
+    name: "Emma K.",
+    action: "just purchased",
+    product: "Premium Bundle",
+    location: "Tokyo, Japan",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&crop=face",
+    time: "moments ago",
+    verified: true,
   },
 ];
 
@@ -621,6 +666,110 @@ function NotificationCard({ notification }: { notification: NotificationData }) 
     );
   }
 
+  if (notification.style === "custom-avatar") {
+    return (
+      <div className="bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/30 rounded-xl p-4 shadow-lg">
+        <div className="flex items-center gap-3">
+          <div 
+            className="relative flex-shrink-0 rounded-full p-0.5"
+            style={{ backgroundColor: notification.avatarBorder || "#fbbf24" }}
+          >
+            <img
+              src={notification.avatar}
+              alt=""
+              className="h-11 w-11 rounded-full object-cover"
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-foreground">{notification.title}</p>
+            <p className="text-sm text-muted-foreground">{notification.promoText}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "brand-icon") {
+    const bgColorMap: Record<string, string> = {
+      black: "bg-zinc-900 dark:bg-white",
+      emerald: "bg-emerald-400",
+      blue: "bg-blue-500",
+      purple: "bg-purple-500",
+    };
+    const textColorMap: Record<string, string> = {
+      black: "text-white dark:text-zinc-900",
+      emerald: "text-white",
+      blue: "text-white",
+      purple: "text-white",
+    };
+    const borderMap: Record<string, string> = {
+      emerald: "border-emerald-200 dark:border-emerald-800/30",
+      black: "border-zinc-200 dark:border-zinc-700",
+      blue: "border-blue-200 dark:border-blue-800/30",
+      purple: "border-purple-200 dark:border-purple-800/30",
+    };
+    const bgMap: Record<string, string> = {
+      emerald: "bg-emerald-50/80 dark:bg-emerald-950/20",
+      black: "bg-zinc-50/80 dark:bg-zinc-900/30",
+      blue: "bg-blue-50/80 dark:bg-blue-950/20",
+      purple: "bg-purple-50/80 dark:bg-purple-950/20",
+    };
+    const iconBg = notification.brandIconBg || "black";
+    
+    return (
+      <div className={`${bgMap[iconBg]} border ${borderMap[iconBg]} rounded-xl p-4 shadow-lg`}>
+        <div className="flex items-center gap-3">
+          <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${bgColorMap[iconBg]}`}>
+            <span className={`text-xl font-bold ${textColorMap[iconBg]}`}>
+              {notification.brandIcon}
+            </span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-foreground">{notification.title}</p>
+            <p className="text-sm text-muted-foreground">{notification.promoText}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notification.style === "apple-glass") {
+    return (
+      <div className="relative overflow-hidden rounded-2xl p-4 shadow-2xl backdrop-blur-xl bg-white/70 dark:bg-zinc-900/70 border border-white/40 dark:border-white/10">
+        <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-transparent to-transparent dark:from-white/5 pointer-events-none" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/20" />
+        <div className="relative flex items-start gap-3">
+          <div className="relative flex-shrink-0">
+            <img
+              src={notification.avatar}
+              alt=""
+              className="h-11 w-11 rounded-full object-cover shadow-lg ring-1 ring-white/30"
+            />
+            {notification.verified && (
+              <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center shadow ring-2 ring-white/50 dark:ring-zinc-900/50">
+                <Verified className="w-2.5 h-2.5 text-white" />
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0 space-y-0.5">
+            <p className="font-semibold text-zinc-900 dark:text-white">
+              {notification.name}{" "}
+              <span className="font-normal text-zinc-500 dark:text-zinc-400">{notification.action}</span>
+            </p>
+            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{notification.product}</p>
+            {notification.location && (
+              <div className="flex items-center gap-1 pt-0.5">
+                <MapPin className="h-3 w-3 text-zinc-400 dark:text-zinc-500" />
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">{notification.location}</span>
+                <span className="text-xs text-zinc-400 dark:text-zinc-500">· {notification.time}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 }
 
@@ -655,6 +804,9 @@ export function NotificationPreview() {
     "map": "Map Preview",
     "enrollment": "Enrollment",
     "flash-sale": "Flash Sale",
+    "custom-avatar": "Custom Avatar",
+    "brand-icon": "Brand Icon",
+    "apple-glass": "Apple Glass",
   };
 
   return (

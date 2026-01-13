@@ -63,6 +63,20 @@
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
           color: '#ffffff',
           border: 'none'
+        },
+        glass: {
+          background: 'rgba(255,255,255,0.75)',
+          color: '#1a1a1a',
+          border: '1px solid rgba(255,255,255,0.4)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)'
+        },
+        'glass-dark': {
+          background: 'rgba(24,24,27,0.75)',
+          color: '#ffffff',
+          border: '1px solid rgba(255,255,255,0.1)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)'
         }
       },
       avatar: {

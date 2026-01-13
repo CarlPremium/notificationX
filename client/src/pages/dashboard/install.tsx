@@ -31,7 +31,7 @@ const platforms: Platform[] = [
 ];
 
 type Position = "bottom-left" | "bottom-right" | "top-left" | "top-right";
-type Theme = "light" | "dark" | "gradient";
+type Theme = "light" | "dark" | "gradient" | "glass" | "glass-dark";
 
 function getBaseUrl(): string {
   if (typeof window !== "undefined") {
@@ -320,6 +320,8 @@ export default function InstallPage() {
                   <SelectItem value="light">Light</SelectItem>
                   <SelectItem value="dark">Dark</SelectItem>
                   <SelectItem value="gradient">Gradient</SelectItem>
+                  <SelectItem value="glass">Apple Glass</SelectItem>
+                  <SelectItem value="glass-dark">Apple Glass Dark</SelectItem>
                 </SelectContent>
               </Select>
             </div>
