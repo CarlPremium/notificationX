@@ -3,10 +3,19 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NotificationList } from "@/components/dashboard/notification-list";
 import { CreateNotificationDialog } from "@/components/dashboard/create-notification-dialog";
-import { Plus, ShoppingCart, UserPlus, Star, Users, Sparkles } from "lucide-react";
+import {
+  Plus,
+  ShoppingCart,
+  UserPlus,
+  Star,
+  Users,
+  Sparkles,
+  BellRing,
+  ArrowRight,
+} from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Notification, NotificationType } from "@shared/schema";
@@ -17,6 +26,7 @@ const notificationTemplates = [
     icon: ShoppingCart,
     color: "text-emerald-500",
     bg: "bg-emerald-500/10",
+    border: "border-emerald-500/20",
     title: "Sales Alert",
     description: "Show real-time purchase notifications",
     template: {
@@ -31,6 +41,7 @@ const notificationTemplates = [
     icon: UserPlus,
     color: "text-blue-500",
     bg: "bg-blue-500/10",
+    border: "border-blue-500/20",
     title: "Sign-up Alert",
     description: "Display new user registrations",
     template: {
@@ -45,6 +56,7 @@ const notificationTemplates = [
     icon: Star,
     color: "text-amber-500",
     bg: "bg-amber-500/10",
+    border: "border-amber-500/20",
     title: "Review Alert",
     description: "Showcase customer reviews",
     template: {
@@ -59,6 +71,7 @@ const notificationTemplates = [
     icon: Users,
     color: "text-purple-500",
     bg: "bg-purple-500/10",
+    border: "border-purple-500/20",
     title: "Live Visitors",
     description: "Show current visitor count",
     template: {
@@ -73,6 +86,7 @@ const notificationTemplates = [
     icon: Sparkles,
     color: "text-cyan-500",
     bg: "bg-cyan-500/10",
+    border: "border-cyan-500/20",
     title: "Custom Alert",
     description: "Create your own notification",
     template: {
@@ -164,33 +178,57 @@ export default function NotificationsPage() {
     }
   };
 
+  const activeCount = notifications.filter(n => n.enabled).length;
+  const inactiveCount = notifications.filter(n => !n.enabled).length;
+
   return (
-    <div className="p-6 md:p-8 space-y-8">
-      <div>
-        <h1 className="font-bold text-2xl md:text-3xl">Notifications</h1>
-        <p className="text-muted-foreground">
-          Create and manage your social proof notifications
-        </p>
+    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <BellRing className="h-6 w-6 text-primary" />
+            <h1 className="font-bold text-2xl md:text-3xl">Notifications</h1>
+          </div>
+          <p className="text-muted-foreground">
+            Create and manage your social proof notifications
+          </p>
+        </div>
+        <Button
+          onClick={() => {
+            setSelectedTemplate(null);
+            setCreateDialogOpen(true);
+          }}
+          data-testid="button-create-new"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Create New
+        </Button>
       </div>
 
       <div>
         <h2 className="font-semibold text-lg mb-4">Quick Start Templates</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {notificationTemplates.map((template) => {
             const Icon = template.icon;
             return (
               <Card
                 key={template.type}
-                className="border-card-border hover-elevate cursor-pointer transition-all"
+                className={`border hover-elevate cursor-pointer transition-all group ${template.border}`}
                 onClick={() => handleTemplateSelect(template)}
                 data-testid={`template-${template.type}`}
               >
-                <CardContent className="p-4 text-center">
-                  <div className={`${template.bg} ${template.color} p-3 rounded-md w-fit mx-auto mb-3`}>
+                <CardContent className="p-4">
+                  <div className={`${template.bg} ${template.color} p-3 rounded-lg w-fit mb-3 transition-transform group-hover:scale-110`}>
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-medium text-sm">{template.title}</h3>
-                  <p className="text-xs text-muted-foreground mt-1">{template.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                    {template.description}
+                  </p>
+                  <div className="flex items-center gap-1 mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span>Use template</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -202,37 +240,26 @@ export default function NotificationsPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList>
-              <TabsTrigger value="all" data-testid="tab-all">
+              <TabsTrigger value="all" data-testid="tab-all" className="gap-2">
                 All
-                <Badge variant="secondary" className="ml-2">
+                <Badge variant="secondary" className="h-5 px-1.5">
                   {notifications.length}
                 </Badge>
               </TabsTrigger>
-              <TabsTrigger value="active" data-testid="tab-active">
+              <TabsTrigger value="active" data-testid="tab-active" className="gap-2">
                 Active
-                <Badge variant="secondary" className="ml-2">
-                  {notifications.filter((n) => n.enabled).length}
+                <Badge variant="secondary" className="h-5 px-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  {activeCount}
                 </Badge>
               </TabsTrigger>
-              <TabsTrigger value="inactive" data-testid="tab-inactive">
-                Inactive
-                <Badge variant="secondary" className="ml-2">
-                  {notifications.filter((n) => !n.enabled).length}
+              <TabsTrigger value="inactive" data-testid="tab-inactive" className="gap-2">
+                Paused
+                <Badge variant="secondary" className="h-5 px-1.5">
+                  {inactiveCount}
                 </Badge>
               </TabsTrigger>
             </TabsList>
           </Tabs>
-
-          <Button
-            onClick={() => {
-              setSelectedTemplate(null);
-              setCreateDialogOpen(true);
-            }}
-            data-testid="button-create-new"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Create New
-          </Button>
         </div>
 
         <NotificationList
@@ -271,7 +298,8 @@ export default function NotificationsPage() {
                 showOnMobile: true,
                 views: 0,
                 clicks: 0,
-                createdAt: "",
+                createdAt: new Date(),
+                icon: null,
               } as Notification)
             : null)
         }
