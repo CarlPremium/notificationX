@@ -300,6 +300,13 @@ export default function NotificationsPage() {
                 clicks: 0,
                 createdAt: new Date(),
                 icon: null,
+                style: "classic",
+                bgColor: null,
+                textColor: null,
+                accentColor: null,
+                borderColor: null,
+                avatarUrl: null,
+                avatarBorderColor: null,
               } as Notification)
             : null)
         }

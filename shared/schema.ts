@@ -24,6 +24,13 @@ export const notifications = pgTable("notifications", {
   title: text("title").notNull(),
   message: text("message").notNull(),
   icon: text("icon"),
+  style: text("style").notNull().default("classic"),
+  bgColor: text("bg_color"),
+  textColor: text("text_color"),
+  accentColor: text("accent_color"),
+  borderColor: text("border_color"),
+  avatarUrl: text("avatar_url"),
+  avatarBorderColor: text("avatar_border_color"),
   enabled: boolean("enabled").notNull().default(true),
   position: text("position").notNull().default("bottom-left"),
   displayDuration: integer("display_duration").notNull().default(5),
@@ -65,6 +72,26 @@ export type Integration = typeof integrations.$inferSelect;
 
 export type NotificationType = "sale" | "signup" | "review" | "custom" | "visitor";
 export type NotificationPosition = "bottom-left" | "bottom-right" | "top-left" | "top-right";
+export type NotificationStyle = "classic" | "minimal" | "gradient" | "glass" | "dark" | "accent" | "icon-badge" | "promo" | "stats" | "map" | "enrollment" | "flash-sale" | "custom-avatar" | "brand-icon" | "apple-glass" | "verified";
+
+export const notificationStyleLabels: Record<NotificationStyle, string> = {
+  classic: "Classic",
+  minimal: "Minimal",
+  gradient: "Gradient Border",
+  glass: "Glass",
+  dark: "Dark Mode",
+  accent: "Accent Border",
+  "icon-badge": "Icon Badge",
+  promo: "Promotional",
+  stats: "Stats Counter",
+  map: "Map Preview",
+  enrollment: "Enrollment",
+  "flash-sale": "Flash Sale",
+  "custom-avatar": "Custom Avatar",
+  "brand-icon": "Brand Icon",
+  "apple-glass": "Apple Glass",
+  verified: "Verified Badge",
+};
 
 export interface AnalyticsSummary {
   totalViews: number;
